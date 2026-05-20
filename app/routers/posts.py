@@ -42,7 +42,7 @@ def list_posts(
     return query.offset(skip).limit(limit).all()
 
 
-@router.get("/{post_id}", response_model=PostResponse)
+@router.get("/{post_id}", response_model=PostResponse, name="post_page")
 def get_post(post_id: int, db: Session = Depends(get_db)):
     """Get a single post by ID."""
     post = db.query(Post).filter(Post.id == post_id).first()

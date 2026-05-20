@@ -23,6 +23,10 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)
+    # Path/URL to the user's profile picture. Nullable so existing flows that
+    # create users without an avatar still work; the template falls back to a
+    # default image when this is empty.
+    image_path = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     # Relationship: one user → many posts

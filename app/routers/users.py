@@ -59,6 +59,23 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
     return user
 
 
+@router.get("/{user_id}/posts", name="user_posts")
+def list_user_posts(user_id: int, db: Session = Depends(get_db)):
+    """Stub: list a single author's posts.
+
+    Named ``user_posts`` so ``url_for('user_posts', user_id=...)`` resolves
+    in the home template. Replace this with an HTML page when you build the
+    author-profile view.
+    """
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"User {user_id} not found",
+        )
+    return {"user_id": user_id, "posts": [p.id for p in user.posts]}
+
+
 @router.get("/", response_model=list[UserResponse])
 def list_users(
     skip: int = 0,
