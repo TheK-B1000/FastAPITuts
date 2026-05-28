@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block content %}
+    <article class="content-section py-3 px-4 mb-4">
+        <div class="d-flex align-items-start gap-4">
+            <img class="rounded-circle article-img flex-shrink-0"
+                 src="{{ post.author.image_path or url_for('static', path='profile_pics/default.jpg') }}"
+                 alt="{{ post.author.username }}'s profile picture"
+                 width="64"
+                 height="64"
+                 loading="lazy">
+            <div class="flex-grow-1">
+                <div class="article-metadata mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <a class="me-2"
+                           href="{{ url_for('user_posts', user_id=post.author.id) }}">{{ post.author.username }}</a>
+                        <small class="text-body-secondary">{{ post.created_at.strftime('%B %d, %Y') }}</small>
+                    </div>
+                    <div class="post-actions">
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="{{ url_for('post_edit_page', post_id=post.id) }}">Edit</a>
+                        <form method="post"
+                              action="{{ url_for('post_delete', post_id=post.id) }}"
+                              class="d-inline"
+                              onsubmit="return confirm('Delete this post? This cannot be undone.');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                <h1 class="article-title mb-3">{{ post.title }}</h1>
+                <p class="article-content">{{ post.content }}</p>
+            </div>
+        </div>
+    </article>
+    <a class="btn btn-link" href="{{ url_for('home') }}">← Back to home</a>
+{% endblock content %}

@@ -42,9 +42,12 @@ def list_posts(
     return query.offset(skip).limit(limit).all()
 
 
-@router.get("/{post_id}", response_model=PostResponse, name="post_page")
+@router.get("/{post_id}", response_model=PostResponse)
 def get_post(post_id: int, db: Session = Depends(get_db)):
-    """Get a single post by ID."""
+    """Get a single post by ID (JSON API).
+
+    For the HTML page, see ``post_page`` in main.py at ``/blog/{post_id}``.
+    """
     post = db.query(Post).filter(Post.id == post_id).first()
     if not post:
         raise HTTPException(

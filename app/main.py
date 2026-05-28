@@ -13,10 +13,12 @@ It wires together:
 
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi import Depends, FastAPI, Form, HTTPException, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -94,6 +96,81 @@ def home_page(request: Request, db: Session = Depends(get_db)):
             "title": "Home",
         },
     )
+
+
+# ── Single-post pages (detail / edit / delete) ──────────────────
+def _get_post_or_404(post_id: int, db: Session) -> Post:
+    """Look up a post or raise a 404. Shared by the three handlers below."""
+    post = db.query(Post).filter(Post.id == post_id).first()
+    if not post:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Post {post_id} not found",
+        )
+    return post
+
+
+@app.get(
+    "/blog/{post_id}",
+    response_class=HTMLResponse,
+    tags=["Pages"],
+    name="post_page",
+)
+def post_detail_page(
+    post_id: int, request: Request, db: Session = Depends(get_db)
+):
+    """Render a single post's full HTML page."""
+    post = _get_post_or_404(post_id, db)
+    return templates.TemplateResponse(
+        request=request,
+        name="post.html",
+        context={"post": post, "title": post.title},
+    )
+
+
+@app.get(
+    "/blog/{post_id}/edit",
+    response_class=HTMLResponse,
+    tags=["Pages"],
+    name="post_edit_page",
+)
+def post_edit_form(
+    post_id: int, request: Request, db: Session = Depends(get_db)
+):
+    """Render the edit form pre-filled with the post's current values."""
+    post = _get_post_or_404(post_id, db)
+    return templates.TemplateResponse(
+        request=request,
+        name="post_edit.html",
+        context={"post": post, "title": f"Edit · {post.title}"},
+    )
+
+
+@app.post("/blog/{post_id}/edit", tags=["Pages"])
+def post_edit_submit(
+    post_id: int,
+    title: str = Form(...),
+    content: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    """Handle the edit form submission and redirect back to the post page."""
+    post = _get_post_or_404(post_id, db)
+    post.title = title
+    post.content = content
+    db.commit()
+    # 303 ensures the browser switches the follow-up to GET (PRG pattern).
+    return RedirectResponse(
+        url=f"/blog/{post_id}", status_code=status.HTTP_303_SEE_OTHER
+    )
+
+
+@app.post("/blog/{post_id}/delete", tags=["Pages"], name="post_delete")
+def post_delete(post_id: int, db: Session = Depends(get_db)):
+    """Delete a post via form POST and send the user back to the home page."""
+    post = _get_post_or_404(post_id, db)
+    db.delete(post)
+    db.commit()
+    return RedirectResponse(url="/home", status_code=status.HTTP_303_SEE_OTHER)
 
 
 # ── Page stubs ───────────────────────────────────────────────────
