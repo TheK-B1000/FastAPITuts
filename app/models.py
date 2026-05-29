@@ -6,6 +6,10 @@ Models ≠ Schemas:
   - schemas.py → tells the API what shape the JSON should be (Pydantic layer)
 """
 
+from __future__ import annotations
+
+from datetime import UTC, datetime
+
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
