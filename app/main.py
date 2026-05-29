@@ -149,8 +149,8 @@ def post_edit_form(
 @app.post("/blog/{post_id}/edit", tags=["Pages"])
 def post_edit_submit(
     post_id: int,
-    title: str = Form(...),
-    content: str = Form(...),
+    title: str = Form(..., min_length=1, max_length=200),
+    content: str = Form(..., min_length=1),
     db: Session = Depends(get_db),
 ):
     """Handle the edit form submission and redirect back to the post page."""

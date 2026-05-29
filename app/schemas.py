@@ -10,7 +10,7 @@ Naming convention:
   - FooResponse → fields returned to the client (hides sensitive data)
 """
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
 from typing import Optional
 
@@ -39,8 +39,10 @@ class UserResponse(UserBase):
 # ── Post schemas ──────────────────────────────────────────────────
 
 class PostBase(BaseModel):
-    title: str
-    content: str
+    # ``min_length=1`` rejects empty strings; ``max_length=200`` matches the
+    # ``maxlength`` on the title input in post_edit.html.
+    title: str = Field(min_length=1, max_length=200)
+    content: str = Field(min_length=1)
     published: bool = True
 
 
@@ -50,9 +52,10 @@ class PostCreate(PostBase):
 
 
 class PostUpdate(BaseModel):
-    """Partial update — every field is optional."""
-    title: Optional[str] = None
-    content: Optional[str] = None
+    """Partial update — every field is optional, but if you DO send a value
+    for title/content it must be non-empty."""
+    title: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    content: Optional[str] = Field(default=None, min_length=1)
     published: Optional[bool] = None
 
 
